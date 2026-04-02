@@ -54,3 +54,37 @@ class AppServerTests(TestCase):
         self.assertEqual(payload["reply"], "echo: hello")
         self.assertEqual(payload["model"], "fake-model")
         self.assertEqual(len(payload["tool_events"]), 1)
+
+    def test_chat_requires_auth_when_enabled(self) -> None:
+        with (
+            patch.object(app_server, "is_access_protection_enabled", return_value=True),
+            patch.object(app_server, "get_session_secret", return_value="secret"),
+        ):
+            response = self.client.post(
+                "/api/chat",
+                json={"message": "hello", "history": []},
+            )
+
+        self.assertEqual(response.status_code, 401)
+        payload = response.json()
+        self.assertEqual(payload["detail"]["code"], "auth_required")
+
+    def test_login_sets_cookie_and_unlocks_chat(self) -> None:
+        with (
+            patch.object(app_server, "StudyCoachAgent", FakeAgent),
+            patch.object(app_server, "is_access_protection_enabled", return_value=True),
+            patch.object(app_server, "get_access_password", return_value="letmein"),
+            patch.object(app_server, "get_session_secret", return_value="secret"),
+            patch.object(app_server, "should_use_secure_cookie", return_value=False),
+        ):
+            login_response = self.client.post("/api/auth/login", json={"password": "letmein"})
+            self.assertEqual(login_response.status_code, 200)
+            self.assertTrue(login_response.json()["authenticated"])
+
+            response = self.client.post(
+                "/api/chat",
+                json={"message": "hello", "history": []},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["reply"], "echo: hello")

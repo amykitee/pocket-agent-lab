@@ -111,6 +111,18 @@ python -m unittest discover -s tests -v
 
 你可以按 [Render 公网部署指南](docs/public_render_deploy.md) 发布到公网。
 
+## 访问保护
+
+如果你已经部署到公网，建议至少设置这 3 个环境变量：
+
+```text
+APP_ACCESS_PASSWORD=你的共享访问密码
+APP_SESSION_SECRET=一段足够长的随机字符串
+APP_COOKIE_SECURE=1
+```
+
+这样会开启一层共享密码登录，并使用服务端会话 cookie 保护聊天接口，避免匿名访问直接消耗你的 OpenAI 额度。
+
 ## 下一步最适合做什么
 
 - 接数据库保存会话

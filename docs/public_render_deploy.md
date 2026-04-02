@@ -85,6 +85,14 @@ OPENAI_API_KEY=你的key
 OPENAI_MODEL=gpt-5.4-mini
 ```
 
+如果这是一个真正的公网地址，我强烈建议再设置：
+
+```text
+APP_ACCESS_PASSWORD=你的共享访问密码
+APP_SESSION_SECRET=一段足够长的随机字符串
+APP_COOKIE_SECURE=1
+```
+
 `OPENAI_API_KEY` 不要写进代码仓库，只在 Render 的环境变量面板里填。
 
 ## 第四步：等待部署完成
@@ -118,6 +126,7 @@ https://你的服务名.onrender.com
 ### 2. 页面能打开，但聊天失败
 
 - 检查 `OPENAI_API_KEY`
+- 如果你开启了访问保护，检查 `APP_ACCESS_PASSWORD` 是否正确配置
 - 检查 OpenAI 账户额度和权限
 - 查看 Render 日志里 `/api/chat` 的报错
 

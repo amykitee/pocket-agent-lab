@@ -4,6 +4,8 @@ const state = {
   history: [],
   pending: false,
   trace: [],
+  authEnabled: false,
+  authenticated: true,
 };
 
 const chatLog = document.querySelector("#chatLog");
@@ -13,8 +15,15 @@ const composerForm = document.querySelector("#composerForm");
 const clearChatButton = document.querySelector("#clearChatButton");
 const sendButton = document.querySelector("#sendButton");
 const serverStatus = document.querySelector("#serverStatus");
+const authBadge = document.querySelector("#authBadge");
 const modelBadge = document.querySelector("#modelBadge");
+const logoutButton = document.querySelector("#logoutButton");
 const messageTemplate = document.querySelector("#messageTemplate");
+const authOverlay = document.querySelector("#authOverlay");
+const authForm = document.querySelector("#authForm");
+const passwordInput = document.querySelector("#passwordInput");
+const authError = document.querySelector("#authError");
+const loginButton = document.querySelector("#loginButton");
 
 function loadState() {
   try {
@@ -117,6 +126,83 @@ function setPending(pending) {
   sendButton.textContent = pending ? "发送中..." : "发送";
 }
 
+function renderAuthState() {
+  if (!state.authEnabled) {
+    authBadge.textContent = "Open access";
+    authOverlay.classList.add("hidden");
+    logoutButton.classList.add("hidden");
+    return;
+  }
+
+  if (state.authenticated) {
+    authBadge.textContent = "Protected: unlocked";
+    authOverlay.classList.add("hidden");
+    logoutButton.classList.remove("hidden");
+    return;
+  }
+
+  authBadge.textContent = "Protected: locked";
+  authOverlay.classList.remove("hidden");
+  logoutButton.classList.add("hidden");
+}
+
+function setAuthError(message) {
+  if (!message) {
+    authError.textContent = "";
+    authError.classList.add("hidden");
+    return;
+  }
+  authError.textContent = message;
+  authError.classList.remove("hidden");
+}
+
+async function fetchAuthStatus() {
+  try {
+    const response = await fetch("/api/auth/status");
+    if (!response.ok) {
+      throw new Error("Auth status check failed");
+    }
+    const payload = await response.json();
+    state.authEnabled = payload.enabled;
+    state.authenticated = payload.authenticated;
+    renderAuthState();
+  } catch (error) {
+    console.error(error);
+    authBadge.textContent = "Auth check failed";
+  }
+}
+
+async function loginWithPassword(password) {
+  const response = await fetch("/api/auth/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ password }),
+  });
+
+  const payload = await response.json();
+  if (!response.ok) {
+    const detail = payload.detail || {};
+    throw new Error(detail.message || "Login failed");
+  }
+
+  state.authEnabled = payload.enabled;
+  state.authenticated = payload.authenticated;
+  renderAuthState();
+}
+
+async function logout() {
+  try {
+    await fetch("/api/auth/logout", {
+      method: "POST",
+    });
+  } finally {
+    state.authenticated = false;
+    renderAuthState();
+  }
+}
+
 async function fetchHealth() {
   try {
     const response = await fetch("/api/health");
@@ -126,6 +212,9 @@ async function fetchHealth() {
     const payload = await response.json();
     serverStatus.textContent = "服务已连接";
     modelBadge.textContent = `Model: ${payload.model}`;
+    if (payload.auth_enabled) {
+      authBadge.textContent = "Protected";
+    }
   } catch (error) {
     serverStatus.textContent = "服务连接失败";
     modelBadge.textContent = "请检查后端";
@@ -135,6 +224,12 @@ async function fetchHealth() {
 
 async function sendMessage(message) {
   if (!message.trim() || state.pending) {
+    return;
+  }
+
+  if (state.authEnabled && !state.authenticated) {
+    renderAuthState();
+    passwordInput.focus();
     return;
   }
 
@@ -164,7 +259,12 @@ async function sendMessage(message) {
 
     const payload = await response.json();
     if (!response.ok) {
-      throw new Error(payload.detail || "Request failed");
+      if (response.status === 401) {
+        state.authenticated = false;
+        renderAuthState();
+      }
+      const detail = payload.detail || {};
+      throw new Error(detail.message || payload.detail || "Request failed");
     }
 
     state.trace = payload.tool_events || [];
@@ -241,6 +341,31 @@ messageInput.addEventListener("keydown", async (event) => {
 });
 
 clearChatButton.addEventListener("click", clearChat);
+logoutButton.addEventListener("click", async () => {
+  await logout();
+});
+
+authForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const password = passwordInput.value.trim();
+  if (!password) {
+    setAuthError("请输入访问密码。");
+    return;
+  }
+
+  loginButton.disabled = true;
+  setAuthError("");
+  try {
+    await loginWithPassword(password);
+    passwordInput.value = "";
+    setAuthError("");
+    messageInput.focus();
+  } catch (error) {
+    setAuthError(error.message || "登录失败，请重试。");
+  } finally {
+    loginButton.disabled = false;
+  }
+});
 
 loadState();
 renderChat();
@@ -248,3 +373,4 @@ renderTrace();
 registerPresets();
 registerServiceWorker();
 fetchHealth();
+fetchAuthStatus();

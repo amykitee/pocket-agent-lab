@@ -16,6 +16,7 @@ flowchart LR
 - 手机端只负责界面
 - `OPENAI_API_KEY` 保留在服务器
 - 更安全，也更容易后续部署
+- 如果已经公开访问，建议开启共享访问密码
 
 ## 本机启动
 
@@ -31,6 +32,14 @@ Copy-Item .env.example .env
 ```powershell
 python -m pip install -r requirements.txt
 python -m uvicorn app_server:app --host 0.0.0.0 --port 8000
+```
+
+如果你也想顺手打开访问保护，可以一起填：
+
+```text
+APP_ACCESS_PASSWORD=你的共享访问密码
+APP_SESSION_SECRET=一段随机字符串
+APP_COOKIE_SECURE=0
 ```
 
 ## 电脑本机访问
@@ -73,6 +82,7 @@ http://192.168.1.25:8000
 ### 页面能开，但聊天失败
 
 - 检查 `.env` 里的 `OPENAI_API_KEY`
+- 如果开启了访问保护，先确认密码输入正确
 - 检查电脑是否能联网
 - 看终端里的 FastAPI 报错信息
 

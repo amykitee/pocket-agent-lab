@@ -24,7 +24,9 @@
           </div>
           <div class="hero-status">
             <span class="status-pill" id="serverStatus">正在连接服务...</span>
+            <span class="status-pill" id="authBadge">Checking access...</span>
             <span class="status-pill accent" id="modelBadge">Model: --</span>
+            <button class="ghost-button compact-button hidden" id="logoutButton" type="button">退出</button>
           </div>
         </div>
       </header>
@@ -121,6 +123,28 @@
         <div class="message-body"></div>
       </article>
     </template>
+
+    <div class="auth-overlay hidden" id="authOverlay">
+      <section class="auth-card" aria-labelledby="authTitle">
+        <div class="auth-eyebrow">Protected Access</div>
+        <h2 id="authTitle">输入访问密码</h2>
+        <p class="auth-copy">
+          这个公网版本已经开启访问保护。输入共享密码后，才能继续使用聊天接口。
+        </p>
+        <form id="authForm" class="auth-form">
+          <label class="composer-label" for="passwordInput">访问密码</label>
+          <input
+            id="passwordInput"
+            class="auth-input"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Enter access password"
+          />
+          <p class="auth-error hidden" id="authError"></p>
+          <button class="primary-button full-width" id="loginButton" type="submit">登录</button>
+        </form>
+      </section>
+    </div>
 
     <script src="/static/app.js" defer></script>
   </body>

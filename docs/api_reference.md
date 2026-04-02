@@ -11,9 +11,42 @@
 {
   "status": "ok",
   "model": "gpt-5.4-mini",
-  "mode": "mobile-web"
+  "mode": "mobile-web",
+  "auth_enabled": true
 }
 ```
+
+## `GET /api/auth/status`
+
+用途：
+检查当前是否开启访问保护，以及当前浏览器会话是否已经登录。
+
+示例响应：
+
+```json
+{
+  "enabled": true,
+  "authenticated": false
+}
+```
+
+## `POST /api/auth/login`
+
+用途：
+使用共享访问密码换取登录会话 cookie。
+
+请求体：
+
+```json
+{
+  "password": "your-shared-password"
+}
+```
+
+## `POST /api/auth/logout`
+
+用途：
+清除当前浏览器会话。
 
 ## `POST /api/chat`
 

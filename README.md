@@ -112,6 +112,18 @@ This project already includes:
 
 Use the [Render deployment guide](docs/public_render_deploy.md) to publish it publicly.
 
+## Access Protection
+
+For a public deployment, set these environment variables:
+
+```text
+APP_ACCESS_PASSWORD=your_shared_password
+APP_SESSION_SECRET=a_long_random_secret
+APP_COOKIE_SECURE=1
+```
+
+This enables a shared-password login flow backed by a server-side session cookie, so anonymous visitors cannot use your OpenAI quota.
+
 ## Suggested Next Steps
 
 - Persist conversations in a database

@@ -1,34 +1,54 @@
 # Pocket Agent Lab
 
-`Pocket Agent Lab` 是一个面向移动端访问的 OpenAI Agent 项目骨架。它保留了学习示例，但现在已经被整理成一个更像正式项目的结构，可以继续开发、测试、部署到公网。
+[![CI](https://github.com/amykitee/pocket-agent-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/amykitee/pocket-agent-lab/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.13%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-后端-009688?logo=fastapi&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-black)
 
-## 这个项目现在能做什么
+`Pocket Agent Lab` 是一个面向移动端访问的 OpenAI Agent 项目骨架。它不只是一个教学脚本集合，而是一个可以本地运行、公开部署、继续迭代的起点项目。
 
-- 跑最基础的 `Responses API` 示例
-- 运行带工具调用的 Agent
-- 打开桌面学习界面
-- 打开手机优先的 Web 界面
-- 通过 FastAPI 提供聊天接口
+它的定位很明确：
+
+- 比纯教程更完整
+- 比正式产品更轻量
+- 既适合学习，也适合做成自己的第一个 Agent 项目
+
+## 这个项目为什么存在
+
+很多 Agent 示例只能告诉你“怎么调一下模型”。  
+这个项目想解决的是更完整的落地问题：
+
+- 怎么把 `Responses API` 和工具调用真正串起来
+- 怎么给 Agent 一个可以直接体验的界面
+- 怎么把项目整理成可部署、可测试、可继续扩展的结构
+- 怎么在公开部署时先加最基础的访问保护
+
+## 它现在能做什么
+
+- 跑最小 OpenAI 对话示例
+- 演示工具调用 Agent 流程
+- 提供手机优先的 Web 聊天界面
+- 提供桌面学习界面
+- 通过 FastAPI 暴露聊天接口
 - 用 Docker 和 Render 部署到公网
-- 跑基础自动化测试
+- 给公网版本加共享密码保护
+- 提供基础自动化测试
 
-## 项目结构
+## 适合谁
 
-```text
-agent_learning_template/
-├─ app_server.py
-├─ run_basic_chat.py
-├─ run_desktop.py
-├─ run_tool_agent.py
-├─ run_web.py
-├─ pyproject.toml
-├─ requirements.txt
-├─ Dockerfile
-├─ render.yaml
-├─ static/
-├─ src/
-├─ tests/
-└─ docs/
+- 想系统学习 Agent 开发的人
+- 想快速搭一个 AI 原型的人
+- 想把学习项目逐步做成产品的人
+- 想要一个“足够简单但不太玩具”的起步项目的人
+
+## 架构图
+
+```mermaid
+flowchart LR
+    U[浏览器或手机网页] --> W[FastAPI Web 服务]
+    W --> A[Agent Runtime]
+    A --> T[本地 Python 工具]
+    A --> O[OpenAI Responses API]
 ```
 
 ## 快速开始
@@ -40,13 +60,26 @@ cd agent_learning_template
 python -m pip install -r requirements.txt
 ```
 
-### 2. 配置环境变量
+### 2. 创建环境变量文件
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-把 `.env` 里的 `OPENAI_API_KEY` 改成你的 key。
+至少要填：
+
+```text
+OPENAI_API_KEY=你的OpenAI密钥
+```
+
+常用可选项：
+
+```text
+OPENAI_MODEL=gpt-5.4-mini
+APP_ACCESS_PASSWORD=
+APP_SESSION_SECRET=
+APP_COOKIE_SECURE=0
+```
 
 ### 3. 启动 Web 项目
 
@@ -62,13 +95,13 @@ http://127.0.0.1:8000
 
 ## 常用入口
 
-### Web 项目入口
+### Web 版主入口
 
 ```powershell
 python run_web.py
 ```
 
-### 基础聊天示例
+### 最小聊天示例
 
 ```powershell
 python run_basic_chat.py
@@ -86,13 +119,45 @@ python run_tool_agent.py
 python run_desktop.py
 ```
 
+## 仓库结构
+
+```text
+agent_learning_template/
+├─ app_server.py          # FastAPI 入口
+├─ run_web.py             # 本地启动 Web 项目
+├─ run_basic_chat.py      # 最小聊天示例
+├─ run_tool_agent.py      # 工具调用示例
+├─ run_desktop.py         # 桌面学习界面
+├─ src/                   # Agent 运行层、配置、工具
+├─ static/                # 手机优先前端资源
+├─ tests/                 # 基础测试
+└─ docs/                  # 项目说明、部署、路线图
+```
+
+## 公网部署
+
+这个仓库已经自带：
+
+- `Dockerfile`
+- `render.yaml`
+
+如果你准备公开部署，建议至少设置这几个环境变量：
+
+```text
+APP_ACCESS_PASSWORD=你的共享访问密码
+APP_SESSION_SECRET=一段足够长的随机字符串
+APP_COOKIE_SECURE=1
+```
+
+这样会开启一层共享密码登录，并用服务端会话 cookie 保护聊天接口，避免匿名访问直接消耗你的 OpenAI 额度。
+
 ## 测试
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-## 重要文档
+## 文档导航
 
 - [项目概览](docs/project_overview.md)
 - [API 参考](docs/api_reference.md)
@@ -102,30 +167,24 @@ python -m unittest discover -s tests -v
 - [Render 公网部署指南](docs/public_render_deploy.md)
 - [路线图](docs/roadmap.md)
 
-## 公网部署
+## 路线图
 
-这个项目已经带上了：
-
-- `Dockerfile`
-- `render.yaml`
-
-你可以按 [Render 公网部署指南](docs/public_render_deploy.md) 发布到公网。
-
-## 访问保护
-
-如果你已经部署到公网，建议至少设置这 3 个环境变量：
-
-```text
-APP_ACCESS_PASSWORD=你的共享访问密码
-APP_SESSION_SECRET=一段足够长的随机字符串
-APP_COOKIE_SECURE=1
-```
-
-这样会开启一层共享密码登录，并使用服务端会话 cookie 保护聊天接口，避免匿名访问直接消耗你的 OpenAI 额度。
-
-## 下一步最适合做什么
+近期适合继续做的方向：
 
 - 接数据库保存会话
-- 做登录系统
+- 做真正的用户登录
 - 加文件上传和文档问答
-- 把它从学习项目继续长成产品项目
+- 优化工具轨迹可视化
+
+中长期可以往这些方向扩展：
+
+- 多 Agent 协作
+- 语音输入输出
+- 团队协作空间
+- 原生移动端封装
+
+## 这个项目的最佳定位
+
+如果你把它当成一个标签，它最像：
+
+`可部署的 Agent 学习项目 + AI 产品原型骨架`

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pocket-agent-lab"
 version = "0.1.0"
-description = "A mobile-first OpenAI agent learning and experimentation project."
+description = "A mobile-first OpenAI agent starter for learning, demos, and product prototyping."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#12344a" />
+    <meta name="description" content="一个适合手机访问的 Agent 学习实验室。" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/static/icons/icon-192.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/static/icons/icon-192.svg" />
+    <link rel="stylesheet" href="/static/styles.css" />
+    <title>Pocket Agent Lab</title>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero-card">
+        <div class="hero-eyebrow">Mobile-first Agent Playground</div>
+        <div class="hero-main">
+          <div>
+            <h1>Pocket Agent Lab</h1>
+            <p>
+              在手机浏览器里练习 Agent 开发。你可以直接聊天、触发工具调用、观察每一轮的执行轨迹。
+            </p>
+          </div>
+          <div class="hero-status">
+            <span class="status-pill" id="serverStatus">正在连接服务...</span>
+            <span class="status-pill accent" id="modelBadge">Model: --</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="chat-panel panel-card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">对话实验区</div>
+              <div class="section-copy">先问概念，再问计划，最后看工具轨迹怎么变化。</div>
+            </div>
+            <button class="ghost-button" id="clearChatButton" type="button">清空对话</button>
+          </div>
+
+          <div class="chat-log" id="chatLog" aria-live="polite"></div>
+
+          <form class="composer" id="composerForm">
+            <label class="composer-label" for="messageInput">输入你的问题</label>
+            <textarea
+              id="messageInput"
+              rows="4"
+              placeholder="例如：帮我做一个 7 天的 function calling 学习计划，每天 90 分钟。"
+            ></textarea>
+            <div class="composer-actions">
+              <div class="helper-text">`Ctrl + Enter` 发送，聊天记录会保存在当前浏览器。</div>
+              <button class="primary-button" id="sendButton" type="submit">发送</button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="side-panel">
+          <section class="panel-card presets-card">
+            <div class="section-head compact">
+              <div>
+                <div class="section-title">预设问题</div>
+                <div class="section-copy">点一下就能快速开始。</div>
+              </div>
+            </div>
+            <div class="preset-grid">
+              <button class="preset-chip" data-preset="什么是 Responses API？请用新手能听懂的方式解释。">
+                解释 Responses API
+              </button>
+              <button
+                class="preset-chip"
+                data-preset="帮我做一个 7 天的 function calling 学习计划，每天 90 分钟。"
+              >
+                7 天工具调用计划
+              </button>
+              <button
+                class="preset-chip"
+                data-preset="我想做一个文档问答 Agent，请告诉我最小可行版本应该包含什么。"
+              >
+                文档问答 MVP
+              </button>
+            </div>
+          </section>
+
+          <section class="panel-card trace-card">
+            <div class="section-head compact">
+              <div>
+                <div class="section-title">工具轨迹</div>
+                <div class="section-copy">看模型是否调用了工具、传了什么参数、拿回了什么结果。</div>
+              </div>
+            </div>
+            <div class="trace-stream" id="tracePanel">
+              <div class="trace-empty">本轮还没有工具调用。你可以先试试一个“做计划”类问题。</div>
+            </div>
+          </section>
+
+          <section class="panel-card guide-card">
+            <div class="section-head compact">
+              <div>
+                <div class="section-title">最小工作流</div>
+                <div class="section-copy">这是 Agent 最值得反复观察的核心路径。</div>
+              </div>
+            </div>
+            <ol class="guide-steps">
+              <li>用户输入问题</li>
+              <li>模型判断是否需要工具</li>
+              <li>本地 Python 工具返回结构化结果</li>
+              <li>模型根据工具结果组织最终回答</li>
+            </ol>
+            <p class="guide-note">
+              这个网页只负责界面。真正的 OpenAI API Key 保留在服务器端，所以它比把 key 放进手机 App 安全得多。
+            </p>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <template id="messageTemplate">
+      <article class="message-bubble">
+        <div class="message-role"></div>
+        <div class="message-body"></div>
+      </article>
+    </template>
+
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

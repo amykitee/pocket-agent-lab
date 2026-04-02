@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pocket-agent-lab"
+version = "0.1.0"
+description = "A mobile-first OpenAI agent learning and experimentation project."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+  "openai>=2.0.0",
+  "python-dotenv>=1.0.0",
+  "fastapi>=0.115.0",
+  "uvicorn>=0.30.0",
+]
